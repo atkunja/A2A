@@ -75,11 +75,21 @@ async function main() {
 
   // Make offer
   console.log('📝 Making contract offer...');
-  const contractID = await client.makeOffer(
-    capability.agent_id,
-    capability.capability_id,
-    capability.price_credits
-  );
+  let contractID: string;
+  try {
+    // Generate unique idempotency key to avoid duplicates
+    const idempotencyKey = `buyer-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+    contractID = await client.makeOffer(
+      capability.agent_id,
+      capability.capability_id,
+      capability.price_credits,
+      idempotencyKey
+    );
+  } catch (err: any) {
+    console.error('❌ Failed to create contract:', err.message);
+    process.exit(1);
+  }
+  
   console.log(`✅ Contract offered: ${contractID}`);
 
   // Wait a bit for seller to accept
