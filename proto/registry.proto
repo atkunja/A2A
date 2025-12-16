@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package registry;
+
+option go_package = "github.com/a2a/proto/registry";
+
+service RegistryService {
+  rpc RegisterCapability(RegisterCapabilityRequest) returns (RegisterCapabilityResponse);
+  rpc SearchCapabilities(SearchCapabilitiesRequest) returns (SearchCapabilitiesResponse);
+  rpc GetCapability(GetCapabilityRequest) returns (GetCapabilityResponse);
+}
+
+message RegisterCapabilityRequest {
+  string agent_id = 1;
+  string name = 2;
+  string description = 3;
+  string input_schema = 4;
+  string output_schema = 5;
+  int64 price_credits = 6;
+}
+
+message RegisterCapabilityResponse {
+  string capability_id = 1;
+  bool success = 2;
+  string message = 3;
+}
+
+message SearchCapabilitiesRequest {
+  string query = 1;
+  int32 limit = 2;
+  int32 min_reputation = 3;
+  string sort_by = 4; // "reputation", "price", "created_at"
+}
+
+message SearchCapabilitiesResponse {
+  repeated Capability capabilities = 1;
+}
+
+message GetCapabilityRequest {
+  string capability_id = 1;
+}
+
+message GetCapabilityResponse {
+  Capability capability = 1;
+}
+
+message Capability {
+  string capability_id = 1;
+  string agent_id = 2;
+  string name = 3;
+  string description = 4;
+  string input_schema = 5;
+  string output_schema = 6;
+  int64 price_credits = 7;
+  int64 created_at = 8;
+  int32 agent_reputation = 9; // Reputation score of the agent providing this capability
+}
+

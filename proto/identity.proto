@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package identity;
+
+option go_package = "github.com/a2a/proto/identity";
+
+service IdentityService {
+  rpc RegisterAgent(RegisterAgentRequest) returns (RegisterAgentResponse);
+  rpc VerifySignature(VerifySignatureRequest) returns (VerifySignatureResponse);
+  rpc GetAgent(GetAgentRequest) returns (GetAgentResponse);
+}
+
+message RegisterAgentRequest {
+  string agent_id = 1;
+  bytes public_key = 2;
+}
+
+message RegisterAgentResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message VerifySignatureRequest {
+  string agent_id = 1;
+  bytes message = 2;
+  bytes signature = 3;
+}
+
+message VerifySignatureResponse {
+  bool valid = 1;
+}
+
+message GetAgentRequest {
+  string agent_id = 1;
+}
+
+message GetAgentResponse {
+  string agent_id = 1;
+  bytes public_key = 2;
+  int64 created_at = 3;
+}
+

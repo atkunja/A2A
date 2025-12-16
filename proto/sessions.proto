@@ -1,0 +1,142 @@
+syntax = "proto3";
+
+package sessions;
+
+option go_package = "github.com/a2a/proto/sessions";
+
+service SessionService {
+  rpc CreateSession(CreateSessionRequest) returns (CreateSessionResponse);
+  rpc GetSession(GetSessionRequest) returns (GetSessionResponse);
+  rpc UpdateSessionState(UpdateSessionStateRequest) returns (UpdateSessionStateResponse);
+  rpc AddParticipant(AddParticipantRequest) returns (AddParticipantResponse);
+  rpc Delegate(DelegateRequest) returns (DelegateResponse);
+  rpc AcceptDelegation(AcceptDelegationRequest) returns (AcceptDelegationResponse);
+  rpc FulfillDelegation(FulfillDelegationRequest) returns (FulfillDelegationResponse);
+  rpc CompleteSession(CompleteSessionRequest) returns (CompleteSessionResponse);
+  rpc SetTimeout(SetTimeoutRequest) returns (SetTimeoutResponse);
+}
+
+message CreateSessionRequest {
+  string initiator_agent_id = 1;
+  string shared_state_json = 2;
+  int64 deadline_at = 3; // Unix timestamp, 0 for no deadline
+}
+
+message CreateSessionResponse {
+  string session_id = 1;
+  bool success = 2;
+  string message = 3;
+}
+
+message GetSessionRequest {
+  string session_id = 1;
+}
+
+message GetSessionResponse {
+  Session session = 1;
+  repeated string participant_agent_ids = 2;
+}
+
+message UpdateSessionStateRequest {
+  string session_id = 1;
+  string agent_id = 2;
+  string shared_state_json = 3;
+}
+
+message UpdateSessionStateResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message AddParticipantRequest {
+  string session_id = 1;
+  string agent_id = 2;
+  string role = 3; // INITIATOR, PARTICIPANT, OBSERVER
+}
+
+message AddParticipantResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message DelegateRequest {
+  string session_id = 1;
+  string delegator_agent_id = 2;
+  string delegate_agent_id = 3;
+  string contract_id = 4;
+  string parent_delegation_id = 5; // For nested delegation
+  int64 deadline_at = 6;
+}
+
+message DelegateResponse {
+  string delegation_id = 1;
+  bool success = 2;
+  string message = 3;
+}
+
+message AcceptDelegationRequest {
+  string delegation_id = 1;
+  string agent_id = 2;
+}
+
+message AcceptDelegationResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message FulfillDelegationRequest {
+  string delegation_id = 1;
+  string agent_id = 2;
+  string result_json = 3;
+}
+
+message FulfillDelegationResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message CompleteSessionRequest {
+  string session_id = 1;
+  string agent_id = 2;
+}
+
+message CompleteSessionResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message SetTimeoutRequest {
+  string entity_type = 1; // SESSION, DELEGATION, CONTRACT
+  string entity_id = 2;
+  int64 deadline_at = 3;
+  string action_type = 4; // PENALTY, CANCELLATION, DISPUTE
+}
+
+message SetTimeoutResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message Session {
+  string session_id = 1;
+  string initiator_agent_id = 2;
+  string status = 3;
+  string shared_state_json = 4;
+  int64 deadline_at = 5;
+  int64 created_at = 6;
+  int64 updated_at = 7;
+}
+
+message Delegation {
+  string delegation_id = 1;
+  string session_id = 2;
+  string contract_id = 3;
+  string delegator_agent_id = 4;
+  string delegate_agent_id = 5;
+  string parent_delegation_id = 6;
+  string status = 7;
+  int64 deadline_at = 8;
+  int64 created_at = 9;
+  int64 updated_at = 10;
+}
+

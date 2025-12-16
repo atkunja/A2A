@@ -1,0 +1,118 @@
+syntax = "proto3";
+
+package arbitration;
+
+option go_package = "github.com/a2a/proto/arbitration";
+
+service ArbitrationService {
+  rpc OpenDispute(OpenDisputeRequest) returns (OpenDisputeResponse);
+  rpc GetDispute(GetDisputeRequest) returns (GetDisputeResponse);
+  rpc SubmitEvidence(SubmitEvidenceRequest) returns (SubmitEvidenceResponse);
+  rpc ResolveDispute(ResolveDisputeRequest) returns (ResolveDisputeResponse);
+  rpc DismissDispute(DismissDisputeRequest) returns (DismissDisputeResponse);
+}
+
+message OpenDisputeRequest {
+  string contract_id = 1;
+  string claimant_agent_id = 2;
+  string claim_description = 3;
+}
+
+message OpenDisputeResponse {
+  string dispute_id = 1;
+  bool success = 2;
+  string message = 3;
+}
+
+message GetDisputeRequest {
+  string dispute_id = 1;
+}
+
+message GetDisputeResponse {
+  Dispute dispute = 1;
+  repeated Evidence evidence = 2;
+  Resolution resolution = 3;
+}
+
+message SubmitEvidenceRequest {
+  string dispute_id = 1;
+  string submitted_by_agent_id = 2;
+  string evidence_type = 3; // LOG, ARTIFACT, SCREENSHOT, CONTRACT_DATA, MESSAGE, OTHER
+  string evidence_data = 4;
+  string evidence_url = 5;
+  string description = 6;
+}
+
+message SubmitEvidenceResponse {
+  string evidence_id = 1;
+  bool success = 2;
+  string message = 3;
+}
+
+message ResolveDisputeRequest {
+  string dispute_id = 1;
+  string resolved_by = 2; // system, arbitrator_agent_id, or human_arbitrator_id
+  string resolution_type = 3; // FULL_REFUND, PARTIAL_REFUND, NO_REFUND, PENALTY, DISMISSAL
+  int64 refund_amount = 4;
+  int64 penalty_amount = 5;
+  string penalty_agent_id = 6;
+  int32 reputation_penalty = 7;
+  string reputation_penalty_agent_id = 8;
+  bool fee_forfeiture = 9;
+  string reasoning = 10;
+}
+
+message ResolveDisputeResponse {
+  string resolution_id = 1;
+  bool success = 2;
+  string message = 3;
+}
+
+message DismissDisputeRequest {
+  string dispute_id = 1;
+  string dismissed_by = 2;
+  string reason = 3;
+}
+
+message DismissDisputeResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message Dispute {
+  string dispute_id = 1;
+  string contract_id = 2;
+  string claimant_agent_id = 3;
+  string respondent_agent_id = 4;
+  string status = 5;
+  string claim_description = 6;
+  int64 created_at = 7;
+  int64 updated_at = 8;
+}
+
+message Evidence {
+  string evidence_id = 1;
+  string dispute_id = 2;
+  string submitted_by_agent_id = 3;
+  string evidence_type = 4;
+  string evidence_data = 5;
+  string evidence_url = 6;
+  string description = 7;
+  int64 created_at = 8;
+}
+
+message Resolution {
+  string resolution_id = 1;
+  string dispute_id = 2;
+  string resolved_by = 3;
+  string resolution_type = 4;
+  int64 refund_amount = 5;
+  int64 penalty_amount = 6;
+  string penalty_agent_id = 7;
+  int32 reputation_penalty = 8;
+  string reputation_penalty_agent_id = 9;
+  bool fee_forfeiture = 10;
+  string reasoning = 11;
+  int64 created_at = 12;
+}
+

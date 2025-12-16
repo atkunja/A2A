@@ -1,0 +1,92 @@
+syntax = "proto3";
+
+package contracts;
+
+option go_package = "github.com/a2a/proto/contracts";
+
+service ContractService {
+  rpc OfferContract(OfferContractRequest) returns (OfferContractResponse);
+  rpc AcceptContract(AcceptContractRequest) returns (AcceptContractResponse);
+  rpc RejectContract(RejectContractRequest) returns (RejectContractResponse);
+  rpc FulfillContract(FulfillContractRequest) returns (FulfillContractResponse);
+  rpc GetContract(GetContractRequest) returns (GetContractResponse);
+  rpc ListContracts(ListContractsRequest) returns (ListContractsResponse);
+}
+
+message OfferContractRequest {
+  string buyer_agent_id = 1;
+  string seller_agent_id = 2;
+  string capability_id = 3;
+  int64 price_credits = 4;
+  string idempotency_key = 5;
+}
+
+message OfferContractResponse {
+  string contract_id = 1;
+  bool success = 2;
+  string message = 3;
+}
+
+message AcceptContractRequest {
+  string contract_id = 1;
+  string agent_id = 2;
+}
+
+message AcceptContractResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message RejectContractRequest {
+  string contract_id = 1;
+  string agent_id = 2;
+}
+
+message RejectContractResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message FulfillContractRequest {
+  string contract_id = 1;
+  string agent_id = 2;
+  string result_json = 3;
+  string idempotency_key = 4;
+}
+
+message FulfillContractResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message GetContractRequest {
+  string contract_id = 1;
+}
+
+message GetContractResponse {
+  Contract contract = 1;
+}
+
+message ListContractsRequest {
+  string agent_id = 1;
+  string status = 2;
+  int32 limit = 3;
+}
+
+message ListContractsResponse {
+  repeated Contract contracts = 1;
+}
+
+message Contract {
+  string contract_id = 1;
+  string buyer_agent_id = 2;
+  string seller_agent_id = 3;
+  string capability_id = 4;
+  int64 price_credits = 5;
+  string status = 6;
+  string idempotency_key = 7;
+  int64 created_at = 8;
+  int64 updated_at = 9;
+  string result_json = 10;
+}
+

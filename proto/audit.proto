@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package audit;
+
+option go_package = "github.com/a2a/proto/audit";
+
+service AuditService {
+  rpc LogEvent(LogEventRequest) returns (LogEventResponse);
+  rpc QueryEvents(QueryEventsRequest) returns (QueryEventsResponse);
+}
+
+message LogEventRequest {
+  string actor_type = 1;
+  string actor_id = 2;
+  string entity_type = 3;
+  string entity_id = 4;
+  string event_type = 5;
+  string payload_json = 6;
+}
+
+message LogEventResponse {
+  string event_id = 1;
+  bool success = 2;
+}
+
+message QueryEventsRequest {
+  string entity_type = 1;
+  string entity_id = 2;
+  int32 limit = 3;
+}
+
+message QueryEventsResponse {
+  repeated AuditEvent events = 1;
+}
+
+message AuditEvent {
+  string event_id = 1;
+  int64 created_at = 2;
+  string actor_type = 3;
+  string actor_id = 4;
+  string entity_type = 5;
+  string entity_id = 6;
+  string event_type = 7;
+  string payload_json = 8;
+}
+

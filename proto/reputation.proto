@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package reputation;
+
+option go_package = "github.com/a2a/proto/reputation";
+
+service ReputationService {
+  rpc GetReputation(GetReputationRequest) returns (GetReputationResponse);
+  rpc RateContract(RateContractRequest) returns (RateContractResponse);
+  rpc CalculateReputation(CalculateReputationRequest) returns (CalculateReputationResponse);
+}
+
+message GetReputationRequest {
+  string agent_id = 1;
+}
+
+message GetReputationResponse {
+  int32 reputation_score = 1;
+  int32 fulfilled_count = 2;
+  int32 disputed_count = 3;
+  int32 cancelled_count = 4;
+  int32 total_contracts = 5;
+  int32 avg_latency_seconds = 6;
+}
+
+message RateContractRequest {
+  string contract_id = 1;
+  string rater_agent_id = 2;
+  string rated_agent_id = 3;
+  int32 rating = 4;
+  string comment = 5;
+}
+
+message RateContractResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message CalculateReputationRequest {
+  string agent_id = 1;
+}
+
+message CalculateReputationResponse {
+  int32 reputation_score = 1;
+  bool success = 2;
+}
+

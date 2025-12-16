@@ -1,0 +1,141 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: a2a
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  nats:
+    image: nats:2.10-alpine
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+    command: ["-js", "-m", "8222"]
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8222/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  identity:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.identity
+    environment:
+      DB_CONN_STR: postgres://postgres:postgres@postgres:5432/a2a?sslmode=disable
+      IDENTITY_PORT: "50051"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "50051:50051"
+
+  registry:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.registry
+    environment:
+      DB_CONN_STR: postgres://postgres:postgres@postgres:5432/a2a?sslmode=disable
+      REGISTRY_PORT: "50052"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "50052:50052"
+
+  contracts:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.contracts
+    environment:
+      DB_CONN_STR: postgres://postgres:postgres@postgres:5432/a2a?sslmode=disable
+      AUDIT_ADDR: audit:50055
+      CONTRACTS_PORT: "50053"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      audit:
+        condition: service_started
+    ports:
+      - "50053:50053"
+
+  billing:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.billing
+    environment:
+      DB_CONN_STR: postgres://postgres:postgres@postgres:5432/a2a?sslmode=disable
+      AUDIT_ADDR: audit:50055
+      BILLING_PORT: "50054"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      audit:
+        condition: service_started
+    ports:
+      - "50054:50054"
+
+  audit:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.audit
+    environment:
+      DB_CONN_STR: postgres://postgres:postgres@postgres:5432/a2a?sslmode=disable
+      AUDIT_PORT: "50055"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "50055:50055"
+
+  gateway:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.gateway
+    environment:
+      IDENTITY_ADDR: identity:50051
+      REGISTRY_ADDR: registry:50052
+      CONTRACTS_ADDR: contracts:50053
+      BILLING_ADDR: billing:50054
+      AUDIT_ADDR: audit:50055
+      REDIS_ADDR: redis:6379
+      GATEWAY_PORT: "8080"
+    depends_on:
+      identity:
+        condition: service_started
+      registry:
+        condition: service_started
+      contracts:
+        condition: service_started
+      billing:
+        condition: service_started
+      audit:
+        condition: service_started
+      redis:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres_data:
+

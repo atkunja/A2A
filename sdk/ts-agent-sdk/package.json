@@ -1,0 +1,20 @@
+{
+  "name": "@a2a/ts-agent-sdk",
+  "version": "1.0.0",
+  "description": "TypeScript SDK for A2A Agent-to-Agent Coordination",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "nats": "^2.20.0",
+    "axios": "^1.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.0"
+  }
+}
+

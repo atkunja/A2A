@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+package billing;
+
+option go_package = "github.com/a2a/proto/billing";
+
+service BillingService {
+  rpc GetBalance(GetBalanceRequest) returns (GetBalanceResponse);
+  rpc GetUsage(GetUsageRequest) returns (GetUsageResponse);
+  rpc TransferCredits(TransferCreditsRequest) returns (TransferCreditsResponse);
+}
+
+message GetBalanceRequest {
+  string agent_id = 1;
+}
+
+message GetBalanceResponse {
+  int64 balance = 1;
+}
+
+message GetUsageRequest {
+  string agent_id = 1;
+  int64 from_timestamp = 2;
+  int64 to_timestamp = 3;
+}
+
+message GetUsageResponse {
+  repeated LedgerEntry entries = 1;
+  int64 total_spent = 2;
+  int64 total_earned = 3;
+}
+
+message TransferCreditsRequest {
+  string from_agent_id = 1;
+  string to_agent_id = 2;
+  int64 amount = 3;
+  string contract_id = 4;
+  string idempotency_key = 5;
+}
+
+message TransferCreditsResponse {
+  bool success = 1;
+  string message = 2;
+  int64 platform_fee = 3;
+}
+
+message LedgerEntry {
+  string entry_id = 1;
+  string agent_id = 2;
+  string contract_id = 3;
+  int64 amount = 4;
+  string type = 5;
+  int64 created_at = 6;
+}
+

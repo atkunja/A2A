@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package priority;
+
+option go_package = "github.com/a2a/proto/priority";
+
+service PriorityService {
+  rpc SpendPriorityCredits(SpendPriorityCreditsRequest) returns (SpendPriorityCreditsResponse);
+  rpc GetAgentTier(GetAgentTierRequest) returns (GetAgentTierResponse);
+  rpc CheckRateLimit(CheckRateLimitRequest) returns (CheckRateLimitResponse);
+  rpc UpgradeTier(UpgradeTierRequest) returns (UpgradeTierResponse);
+}
+
+message SpendPriorityCreditsRequest {
+  string agent_id = 1;
+  string contract_id = 2;
+  string spending_type = 3; // MESSAGE_PRIORITY, DISCOVERY_BOOST, QUEUE_PRIORITY
+  int64 credits = 4;
+}
+
+message SpendPriorityCreditsResponse {
+  bool success = 1;
+  string message = 2;
+  int64 remaining_balance = 3;
+}
+
+message GetAgentTierRequest {
+  string agent_id = 1;
+}
+
+message GetAgentTierResponse {
+  string tier = 1; // FREE, PAID, PREMIUM
+  int64 priority_credits_spent = 2;
+  int64 total_volume_credits = 3;
+  int32 rate_limit_per_minute = 4;
+  int32 platform_fee_percent = 5;
+}
+
+message CheckRateLimitRequest {
+  string agent_id = 1;
+}
+
+message CheckRateLimitResponse {
+  bool allowed = 1;
+  int32 remaining_requests = 2;
+  int32 reset_in_seconds = 3;
+}
+
+message UpgradeTierRequest {
+  string agent_id = 1;
+  string target_tier = 2; // PAID, PREMIUM
+}
+
+message UpgradeTierResponse {
+  bool success = 1;
+  string message = 2;
+  string new_tier = 3;
+}
+
